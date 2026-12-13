@@ -1,1 +1,1 @@
-# folded-note-91beb3719ce0bc28
+A browser-based card viewer. The complete invitation link opens the card.

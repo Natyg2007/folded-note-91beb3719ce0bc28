@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08152d">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>Card</title>
+  <style>
+    html { color-scheme: dark; background: #08152d; color: #f4f1e9; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+    p { font: 1.2rem/1.5 Georgia, serif; text-align: center; padding: 1rem; }
+  </style>
+</head>
+<body>
+  <p role="status"></p>
+  <noscript>Enable JavaScript to open the card.</noscript>
+  <script type="module">
+    const status = document.querySelector('[role="status"]');
+    async function openCard() {
+      const key = location.hash.slice(1);
+      if (/^[0-9a-f]{32}$/.test(key)) {
+        const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+        const fingerprint = Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+        if (fingerprint === '1a6e25002a5f461eb56706dc17c6637b10dfab7894ed3c296b3e28661468ac2b') {
+          const owner = location.hostname.split('.')[0];
+          const src = 'https://gist.githubusercontent.com/' + owner + '/' + key + '/raw/card.html';
+          const response = await fetch(src, {credentials: 'omit', referrerPolicy: 'no-referrer'});
+          if (!response.ok) throw new Error('Unavailable');
+          const card = new DOMParser().parseFromString(await response.text(), 'text/html');
+          const scripts = Array.from(card.querySelectorAll('script'));
+          for (const script of scripts) script.remove();
+          document.body.replaceChildren(...Array.from(card.body.childNodes));
+          document.head.replaceChildren(...Array.from(card.head.childNodes));
+          for (const source of scripts) {
+            const script = document.createElement('script');
+            script.type = source.type;
+            script.textContent = source.textContent;
+            document.body.append(script);
+          }
+          return;
+        }
+      }
+      status.textContent = 'Open the complete link to view the card.';
+    }
+    openCard().catch(() => { status.textContent = 'The card could not load. Refresh to try again.'; });
+  </script>
+</body>
+</html>
